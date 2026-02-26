@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Sorteador de Cartas</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            text-align: center;
+            background: linear-gradient(145deg, #1e2b3a 0%, #0f172a 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.5);
+            letter-spacing: 2px;
+        }
+        
+        .card-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 24px 16px;
+            max-width: 450px;
+            width: 100%;
+            margin: 10px auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        /* A carta em si - bem grandona */
+        .carta-visual {
+            background: white;
+            border-radius: 30px;
+            padding: 30px 10px;
+            margin: 20px 0;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5), inset 0 -3px 0 rgba(0,0,0,0.1);
+            border: 3px solid #fbbf24;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        /* Emoji do naipe gigante */
+        .naipe-gigante {
+            font-size: 120px;
+            line-height: 1.2;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 8px 6px rgba(0,0,0,0.3));
+        }
+        
+        /* Valor da carta */
+        .valor-carta {
+            font-size: 48px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+        
+        /* Nome completo (ex: "Ás de Copas") */
+        .nome-carta {
+            font-size: 22px;
+            font-weight: 600;
+            background: rgba(0,0,0,0.05);
+            padding: 10px 20px;
+            border-radius: 50px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        /* Botões grandes para dedão */
+        .botoes {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 25px 0 15px;
+        }
+        
+        button {
+            background: #fbbf24;
+            color: #0f172a;
+            border: none;
+            padding: 22px 20px;
+            font-size: 26px;
+            font-weight: bold;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b45309, 0 10px 20px rgba(0,0,0,0.3);
+            transition: all 0.08s ease;
+            width: 100%;
+            touch-action: manipulation;
+            border: 2px solid #fcd34d;
+        }
+        
+        button:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #b45309, 0 8px 16px rgba(0,0,0,0.3);
+        }
+        
+        .btn-reiniciar {
+            background: #94a3b8;
+            box-shadow: 0 8px 0 #475569;
+            border: 2px solid #cbd5e1;
+            font-size: 22px;
+            padding: 18px 20px;
+        }
+        
+        .contador {
+            background: rgba(0,0,0,0.4);
+            padding: 18px;
+            border-radius: 60px;
+            font-size: 22px;
+            margin-top: 20px;
+            border: 2px solid #fbbf24;
+            backdrop-filter: blur(5px);
+        }
+        
+        .contador span {
+            font-weight: bold;
+            color: #fbbf24;
+            font-size: 32px;
+            margin-left: 10px;
+        }
+        
+        /* Cores dos naipes */
+        .vermelho {
+            color: #dc2626;
+        }
+        
+        .preto {
+            color: #1e293b;
+        }
+        
+        .footer {
+            margin-top: 20px;
+            color: #94a3b8;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎴 SORTEADOR</h1>
+    
+    <div class="card-container">
+        <!-- A carta em destaque -->
+        <div id="carta-visual" class="carta-visual">
+            <div id="naipe-gigante" class="naipe-gigante vermelho">♥️</div>
+            <div id="valor-carta" class="valor-carta vermelho">A</div>
+            <div id="nome-carta" class="nome-carta preto">Ás de Copas</div>
+        </div>
+        
+        <!-- Botões grandes -->
+        <div class="botoes">
+            <button onclick="sortearCarta()">🎲 SORTEAR</button>
+            <button onclick="reiniciarBaralho()" class="btn-reiniciar">🔄 REINICIAR</button>
+        </div>
+        
+        <!-- Contador de cartas restantes -->
+        <div class="contador">
+            📦 Cartas restantes: <span id="restantes">56</span>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Toque no botão para sortear
+    </div>
+
+    <script>
+        // Baralho completo com 56 cartas (corrigido: sem emojis problemáticos)
+        const baralhoOriginal = [
+            // Ouros
+            'Ás de Ouros', '2 de Ouros', '3 de Ouros', '4 de Ouros', '5 de Ouros',
+            '6 de Ouros', '7 de Ouros', '8 de Ouros', '9 de Ouros', '10 de Ouros',
+            'Valete de Ouros', 'Dama de Ouros', 'Rei de Ouros',
+            
+            // Copas
+            'Ás de Copas', '2 de Copas', '3 de Copas', '4 de Copas', '5 de Copas',
+            '6 de Copas', '7 de Copas', '8 de Copas', '9 de Copas', '10 de Copas',
+            'Valete de Copas', 'Dama de Copas', 'Rei de Copas',
+            
+            // Espadas
+            'Ás de Espadas', '2 de Espadas', '3 de Espadas', '4 de Espadas', '5 de Espadas',
+            '6 de Espadas', '7 de Espadas', '8 de Espadas', '9 de Espadas', '10 de Espadas',
+            'Valete de Espadas', 'Dama de Espadas', 'Rei de Espadas',
+            
+            // Paus
+            'Ás de Paus', '2 de Paus', '3 de Paus', '4 de Paus', '5 de Paus',
+            '6 de Paus', '7 de Paus', '8 de Paus', '9 de Paus', '10 de Paus',
+            'Valete de Paus', 'Dama de Paus', 'Rei de Paus',
+            
+            // Coringas (sem emojis esquisitos)
+            'Coringa Preto', 'Coringa Vermelho'
+        ];
+        
+        let baralhoAtual = [];
+
+        function atualizarVisualCarta(carta) {
+            const naipeGigante = document.getElementById('naipe-gigante');
+            const valorCarta = document.getElementById('valor-carta');
+            const nomeCarta = document.getElementById('nome-carta');
+            const cartaVisual = document.getElementById('carta-visual');
+            
+            // Reset classes
+            naipeGigante.className = 'naipe-gigante';
+            valorCarta.className = 'valor-carta';
+            
+            // Coringa
+            if (carta.includes('Coringa')) {
+                naipeGigante.textContent = '🃏';
+                valorCarta.textContent = 'JOKER';
+                nomeCarta.textContent = carta;
+                naipeGigante.classList.add(carta.includes('Preto') ? 'preto' : 'vermelho');
+                valorCarta.classList.add(carta.includes('Preto') ? 'preto' : 'vermelho');
+                return;
+            }
+            
+            // Extrair valor e naipe
+            const partes = carta.split(' de ');
+            const valor = partes[0];
+            const naipe = partes[1];
+            
+            // Definir naipe e cor
+            let simboloNaipe = '';
+            let cor = 'preto';
+            
+            if (naipe === 'Copas') {
+                simboloNaipe = '♥️';
+                cor = 'vermelho';
+            } else if (naipe === 'Ouros') {
+                simboloNaipe = '♦️';
+                cor = 'vermelho';
+            } else if (naipe === 'Espadas') {
+                simboloNaipe = '♠️';
+                cor = 'preto';
+            } else if (naipe === 'Paus') {
+                simboloNaipe = '♣️';
+                cor = 'preto';
+            }
+            
+            // Abreviar valor para exibição
+            let valorAbrev = valor;
+            if (valor === 'Ás') valorAbrev = 'A';
+            else if (valor === 'Valete') valorAbrev = 'J';
+            else if (valor === 'Dama') valorAbrev = 'Q';
+            else if (valor === 'Rei') valorAbrev = 'K';
+            
+            naipeGigante.textContent = simboloNaipe;
+            valorCarta.textContent = valorAbrev;
+            nomeCarta.textContent = carta;
+            
+            naipeGigante.classList.add(cor);
+            valorCarta.classList.add(cor);
+        }
+
+        function reiniciarBaralho() {
+            baralhoAtual = [...baralhoOriginal];
+            
+            // Embaralhar
+            for (let i = baralhoAtual.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [baralhoAtual[i], baralhoAtual[j]] = [baralhoAtual[j], baralhoAtual[i]];
+            }
+            
+            // Carta de boas-vindas
+            const primeiraCarta = baralhoAtual[0]; atualizarVisualCarta(primeiraCarta);
+            document.getElementById('restantes').textContent = baralhoAtual.length;
+        }
+
+        function sortearCarta() {
+            if (baralhoAtual.length === 0) {
+                reiniciarBaralho();
+            }
+            
+            const carta = baralhoAtual.pop();
+            atualizarVisualCarta(carta);
+            document.getElementById('restantes').textContent = baralhoAtual.length;
+            
+            if (baralhoAtual.length === 0) {
+                setTimeout(() => {
+                    alert('🎯 BARALHO FINALIZADO! Reiniciando...');
+                }, 100);
+            }
+        }
+
+        // Inicializar
+        reiniciarBaralho();
+    </script>
+</body>
+</html>
